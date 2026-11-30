@@ -1,15 +1,22 @@
 import { Request, Response, NextFunction } from "express";
+import type { ParamsDictionary } from "express-serve-static-core";
 import * as todos from "../services/todoService.js";
-import { Todo, ApiResponse } from "@/types/todo.types.js";
+import {
+  Todo,
+  ApiResponse,
+  CreateTodoInput,
+  PaginationQuery,
+  UpdateTodoInput,
+} from "@/types/todo.types.js";
 
-export function getAllTodos(
-  req: Request,
+export async function getTodos(
+  req: Request<ParamsDictionary, unknown, unknown, PaginationQuery>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
     const query = req.query;
-    const queryResult = todos.getTodos(query);
+    const queryResult = await todos.getTodos(query);
 
     const response: ApiResponse<Todo[]> = {
       success: true,
@@ -22,14 +29,14 @@ export function getAllTodos(
   }
 }
 
-export function getTodoById(
-  req: Request,
+export async function getTodoById(
+  req: Request<{ id: string }>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
     const id = req.params.id;
-    const todo = todos.getTodoById(Number(id));
+    const todo = await todos.getTodoById(id);
     if (!todo) {
       res
         .status(404)
@@ -41,29 +48,29 @@ export function getTodoById(
     next(error);
   }
 }
-export function createTodo(
-  req: Request,
+export async function createTodo(
+  req: Request<ParamsDictionary, unknown, CreateTodoInput>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
     const input = req.body;
-    const newTodo = todos.createTodo(input);
+    const newTodo = await todos.createTodo(input);
     const createdTodo: ApiResponse<Todo> = { success: true, data: newTodo };
     res.status(201).json(createdTodo);
   } catch (error) {
     next(error);
   }
 }
-export function updateTodo(
-  req: Request,
+export async function updateTodo(
+  req: Request<{ id: string }, unknown, UpdateTodoInput>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
-    const id = Number(req.params.id);
+    const id = req.params.id;
     const input = req.body;
-    const updated = todos.updateTodo(id, input);
+    const updated = await todos.updateTodo(id, input);
     if (!updated) {
       res
         .status(404)
@@ -79,13 +86,13 @@ export function updateTodo(
     next(error);
   }
 }
-export function patchTodo(
-  req: Request,
+export async function patchTodo(
+  req: Request<{ id: string }, unknown, UpdateTodoInput>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
-    const id = Number(req.params.id);
+    const id = req.params.id;
     const input = req.body;
 
     const hasFields = ["text", "completed", "priority"].some(
@@ -99,7 +106,7 @@ export function patchTodo(
       });
       return;
     }
-    const updated = todos.updateTodo(id, input);
+    const updated = await todos.updateTodo(id, input);
     if (!updated) {
       res
         .status(404)
@@ -116,14 +123,14 @@ export function patchTodo(
   }
 }
 
-export function deleteTodo(
-  req: Request,
+export async function deleteTodo(
+  req: Request<{ id: string }>,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
-    const id = Number(req.params.id);
-    const deleted = todos.deleteTodo(id);
+    const id = req.params.id;
+    const deleted = await todos.deleteTodo(id);
     if (!deleted) {
       res
         .status(404)
@@ -136,13 +143,13 @@ export function deleteTodo(
     next(error);
   }
 }
-export function getTodoStats(
+export async function getTodoStats(
   _req: Request,
   res: Response,
   next: NextFunction,
-): void {
+): Promise<void> {
   try {
-    const todoStats = todos.getStats();
+    const todoStats = await todos.getStats();
     res.json({ success: true, data: todoStats });
   } catch (error) {
     next(error);

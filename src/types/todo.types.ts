@@ -1,11 +1,23 @@
 interface Todo {
-  id: number;
   text: string;
   completed: boolean;
   priority: "low" | "medium" | "high";
   createdAt: Date;
   updatedAt?: Date;
 }
+type TodoFilter = {
+  text?: object;
+  completed?: boolean;
+  priority?: "low" | "medium" | "high";
+};
+type TodosResult = {
+  todos: Todo[];
+  meta: { total: number; page: number; limit: number };
+};
+type PriorityCount = {
+  _id: Todo["priority"];
+  count: number;
+};
 
 interface CreateTodoInput {
   text: string;
@@ -22,14 +34,22 @@ interface UpdateTodoInput {
 type ApiResponse<T> =
   | {
       success: true;
-      data?: T;
-      meta?: unknown;
+      data: T;
+      meta?: {
+        page?: number;
+        limit?: number;
+        total?: number;
+      };
     }
   | {
       success: false;
-      error?: string;
+      error: string;
       message?: string;
-      meta?: unknown;
+      meta?: {
+        page?: number;
+        limit?: number;
+        total?: number;
+      };
     };
 
 interface PaginationQuery {
@@ -38,6 +58,8 @@ interface PaginationQuery {
   completed?: string;
   priority?: string;
   search?: string;
+  sort?: string;
+  order?: string;
 }
 interface HttpError extends Error {
   statusCode: number;
@@ -47,6 +69,9 @@ interface ValidationDetail {
   message: string;
   value: unknown;
 }
+interface ValidationLocals {
+  details?: ValidationDetail[];
+}
 export type {
   Todo,
   CreateTodoInput,
@@ -55,4 +80,8 @@ export type {
   PaginationQuery,
   HttpError,
   ValidationDetail,
+  TodosResult,
+  TodoFilter,
+  PriorityCount,
+  ValidationLocals,
 };

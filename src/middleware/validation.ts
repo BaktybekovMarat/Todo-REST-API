@@ -1,9 +1,10 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
-import { ValidationDetail } from "@/types/todo.types.js";
-import test from "node:test";
+import { ValidationDetail, ValidationLocals } from "@/types/todo.types.js";
+import mongoose from "mongoose";
+
 export function validateCreateTodo(
   req: Request,
-  res: Response,
+  res: Response<unknown, ValidationLocals>,
   next: NextFunction,
 ): void {
   const input: unknown = req.body;
@@ -49,7 +50,7 @@ export function validateCreateTodo(
 
 export function validateUpdateTodo(
   req: Request,
-  res: Response,
+  res: Response<unknown, ValidationLocals>,
   next: NextFunction,
 ): void {
   const input: unknown = req.body;
@@ -99,16 +100,16 @@ export function validateUpdateTodo(
 
 export function validateTodoId(
   req: Request,
-  res: Response,
+  res: Response<unknown, ValidationLocals>,
   next: NextFunction,
 ): void {
-  const id = Number(req.params.id);
   res.locals.details ??= [];
   const details: ValidationDetail[] = res.locals.details;
-  if (!Number.isInteger(id) || id < 1) {
+  const id = req.params.id;
+  if (!mongoose.isObjectIdOrHexString(id)) {
     details.push({
       field: "id",
-      message: "Id must be a positive integer",
+      message: "ID must be a valid MongoDB ObjectId",
       value: req.params.id ?? null,
     });
   }
@@ -116,7 +117,7 @@ export function validateTodoId(
 }
 export function validateTodoQuery(
   req: Request,
-  res: Response,
+  res: Response<unknown, ValidationLocals>,
   next: NextFunction,
 ): void {
   const page = Number(req.query.page);
@@ -193,7 +194,7 @@ export function validateTodoQuery(
 }
 export function handleValidationErrors(
   _req: Request,
-  res: Response,
+  res: Response<unknown, ValidationLocals>,
   next: NextFunction,
 ): void {
   res.locals.details ??= [];

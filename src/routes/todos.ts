@@ -12,7 +12,7 @@
 import {
   createTodo,
   deleteTodo,
-  getAllTodos,
+  getTodos,
   getTodoById,
   getTodoStats,
   patchTodo,
@@ -28,7 +28,7 @@ import { validateAndHandle } from "@/middleware/validation.js";
 import { Router } from "express";
 const router = Router();
 
-router.get("/", ...validateAndHandle([validateTodoQuery]), getAllTodos);
+router.get("/", ...validateAndHandle([validateTodoQuery]), getTodos);
 router.get("/stats", getTodoStats);
 router.get("/:id", ...validateAndHandle([validateTodoId]), getTodoById);
 router.post("/", ...validateAndHandle([validateCreateTodo]), createTodo);
