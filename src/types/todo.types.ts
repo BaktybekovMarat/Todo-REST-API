@@ -18,7 +18,6 @@ type PriorityCount = {
   _id: Todo["priority"];
   count: number;
 };
-
 interface CreateTodoInput {
   text: string;
   completed?: boolean;
@@ -61,9 +60,6 @@ interface PaginationQuery {
   sort?: string;
   order?: string;
 }
-interface HttpError extends Error {
-  statusCode: number;
-}
 interface ValidationDetail {
   field: string;
   message: string;
@@ -78,7 +74,6 @@ export type {
   UpdateTodoInput,
   ApiResponse,
   PaginationQuery,
-  HttpError,
   ValidationDetail,
   TodosResult,
   TodoFilter,

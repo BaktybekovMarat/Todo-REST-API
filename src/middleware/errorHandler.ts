@@ -1,20 +1,81 @@
 import { Request, Response, NextFunction } from "express";
-import { HttpError } from "@/types/todo.types.js";
+import mongoose from "mongoose";
+
+const ValidationError = mongoose.Error.ValidationError;
+const CastError = mongoose.Error.CastError;
 
 export function errorHandler(
-  error: HttpError,
+  error: unknown,
   _req: Request,
   res: Response,
   _next: NextFunction,
 ) {
   console.error(error);
-  const statusCode = error.statusCode || 500;
+  if (error instanceof ValidationError) {
+    const details = Object.values(error.errors).map((item) => {
+      const rawValue: unknown = item.value;
+
+      return {
+        field: item.path,
+        message: item.message,
+        value: rawValue ?? null,
+      };
+    });
+
+    res.status(400).json({
+      success: false,
+      error: "Validation failed",
+      details,
+    });
+
+    return;
+  }
+
+  if (error instanceof CastError) {
+    res.status(400).json({
+      success: false,
+      error: "Invalid field value",
+      details: [
+        {
+          field: error.path,
+          message: "Invalid value format",
+        },
+      ],
+    });
+    return;
+  }
+
+  let statusCode = 500;
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "statusCode" in error &&
+    typeof error.statusCode === "number" &&
+    error.statusCode >= 400 &&
+    error.statusCode <= 599
+  ) {
+    statusCode = error.statusCode;
+  }
+
+  let message = "Internal Server Error";
+
+  if (
+    statusCode < 500 &&
+    error !== null &&
+    typeof error === "object" &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    message = error.message;
+  }
   res.status(statusCode).json({
     success: false,
-    error: error.message,
-    ...(process.env.NODE_ENV !== "production" && {
-      stack: error.stack,
-    }),
+    error: message,
+    ...(process.env.NODE_ENV !== "production" &&
+      error instanceof Error && {
+        stack: error.stack,
+      }),
   });
 }
 export function notFoundHandler(req: Request, res: Response) {

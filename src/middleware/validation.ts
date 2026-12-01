@@ -136,10 +136,10 @@ export function validateTodoQuery(
     }
   }
   if ("limit" in query) {
-    if (!Number.isInteger(limit) || limit < 1) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
       details.push({
         field: "limit",
-        message: "Limit must be a positive integer",
+        message: "Limit must be a positive integer between 1 and 100",
         value: req.query.limit ?? null,
       });
     }

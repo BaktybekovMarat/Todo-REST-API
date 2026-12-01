@@ -27,7 +27,7 @@ export async function getTodos(query: PaginationQuery): Promise<TodosResult> {
   }
   if (typeof query.search === "string" && query.search?.trim() !== "") {
     filter.text = {
-      $regex: query.search.toLocaleLowerCase().trim(),
+      $regex: query.search,
       $options: "i",
     };
   }
@@ -41,7 +41,7 @@ export async function getTodos(query: PaginationQuery): Promise<TodosResult> {
     };
   }
   const page = Number(query.page) || 1;
-  const limit = Number(query.limit) || 10;
+  const limit = Math.min(Number(query.limit) || 10, 100);
   const skip = (page - 1) * limit;
   const filteredTodos = await TodoModel.find(filter)
     .skip(skip)

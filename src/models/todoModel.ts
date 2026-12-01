@@ -11,7 +11,7 @@ const todoSchema = new Schema(
     },
     description: {
       type: String,
-      maxLength: 100, 
+      maxLength: 100,
     },
     completed: {
       type: Boolean,
@@ -25,5 +25,11 @@ const todoSchema = new Schema(
   },
   { timestamps: true },
 );
+todoSchema.index({
+  createdAt: -1,
+});
+todoSchema.index({
+  completed: 1,
+});
 
 export const TodoModel = model("Todo", todoSchema);
